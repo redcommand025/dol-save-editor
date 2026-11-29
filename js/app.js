@@ -107,13 +107,90 @@ function renderSummary() {
 		.join("");
 }
 
+const mobileNavQuery = window.matchMedia("(max-width: 800px)");
+
+function isMobileNav() {
+	return mobileNavQuery.matches;
+}
+
+function menuIsOpen() {
+	return $("cats-toggle")?.getAttribute("aria-expanded") === "true";
+}
+
+function setCatMenuOpen(open, { restoreFocus = false } = {}) {
+	const nav = $("cats-nav");
+	const toggle = $("cats-toggle");
+	const menu = $("cats-menu");
+	const backdrop = $("cats-backdrop");
+	if (!nav || !toggle || !menu) return;
+
+	if (!isMobileNav()) {
+		nav.classList.remove("is-open");
+		toggle.setAttribute("aria-expanded", "false");
+		toggle.setAttribute("aria-hidden", "true");
+		toggle.tabIndex = -1;
+		menu.removeAttribute("hidden");
+		menu.removeAttribute("inert");
+		if (backdrop) backdrop.setAttribute("hidden", "");
+		return;
+	}
+
+	const wasOpen = menuIsOpen();
+	toggle.removeAttribute("aria-hidden");
+	toggle.tabIndex = 0;
+	nav.classList.toggle("is-open", open);
+	toggle.setAttribute("aria-expanded", open ? "true" : "false");
+	if (open) {
+		menu.removeAttribute("hidden");
+		menu.removeAttribute("inert");
+		if (backdrop) backdrop.removeAttribute("hidden");
+	} else {
+		menu.setAttribute("hidden", "");
+		menu.setAttribute("inert", "");
+		if (backdrop) backdrop.setAttribute("hidden", "");
+		if (restoreFocus && wasOpen) toggle.focus();
+	}
+}
+
+function openCatMenu() {
+	setCatMenuOpen(true);
+	if (!isMobileNav()) return;
+	const search = $("search");
+	const menu = $("cats-menu");
+	if (!search || !menu) return;
+	void menu.offsetHeight;
+	const focusSearch = () => {
+		if (isMobileNav() && menuIsOpen()) search.focus();
+	};
+	focusSearch();
+	if (document.activeElement !== search) {
+		requestAnimationFrame(() => {
+			focusSearch();
+			if (document.activeElement !== search) setTimeout(focusSearch, 0);
+		});
+	}
+}
+
+function closeCatMenu(opts = {}) {
+	setCatMenuOpen(false, opts);
+}
+
+function currentCategoryLabel() {
+	const title = CATEGORIES.find(c => c.id === state.category);
+	return title ? title.label : state.category;
+}
+
 function renderNav() {
+	const wasOpen = menuIsOpen();
 	$("cat-list").innerHTML = CATEGORIES.map(
 		c =>
 			`<li><button type="button" data-cat="${c.id}" ${
 				state.category === c.id ? 'aria-current="true"' : ""
 			}>${escapeHtml(c.label)}</button></li>`
 	).join("");
+	const name = $("cats-current-name");
+	if (name) name.textContent = currentCategoryLabel();
+	setCatMenuOpen(isMobileNav() ? wasOpen : false, { restoreFocus: false });
 }
 
 function escapeHtml(s) {
@@ -170,6 +247,8 @@ function renderFields() {
 	const cat = state.category;
 	const title = CATEGORIES.find(c => c.id === cat);
 	$("cat-title").textContent = title ? title.label : cat;
+	const currentName = $("cats-current-name");
+	if (currentName) currentName.textContent = title ? title.label : cat;
 	const isAdvanced = cat === "advanced";
 	$("fields").classList.toggle("hidden", isAdvanced);
 	$("advanced").classList.toggle("hidden", !isAdvanced);
@@ -472,6 +551,45 @@ $("cat-list").addEventListener("click", ev => {
 	state.category = btn.getAttribute("data-cat");
 	renderNav();
 	renderFields();
+	if (isMobileNav()) closeCatMenu({ restoreFocus: false });
+	const heading = $("cat-title");
+	if (heading) {
+		heading.focus({ preventScroll: true });
+		heading.scrollIntoView({ block: "start", behavior: "smooth" });
+	}
+});
+
+$("cats-toggle").addEventListener("click", ev => {
+	ev.stopPropagation();
+	if (!isMobileNav()) return;
+	if (menuIsOpen()) closeCatMenu({ restoreFocus: true });
+	else openCatMenu();
+});
+
+$("cats-backdrop").addEventListener("click", () => {
+	if (isMobileNav() && menuIsOpen()) closeCatMenu({ restoreFocus: true });
+});
+
+document.addEventListener("pointerdown", ev => {
+	if (!isMobileNav() || !menuIsOpen()) return;
+	if (ev.target.closest("#cats-nav") || ev.target.closest("#cats-backdrop")) return;
+	closeCatMenu({ restoreFocus: false });
+});
+
+document.addEventListener("keydown", ev => {
+	if (ev.key !== "Escape") return;
+	if (!isMobileNav() || !menuIsOpen()) return;
+	ev.preventDefault();
+	closeCatMenu({ restoreFocus: true });
+});
+
+document.addEventListener("focusin", ev => {
+	if (!isMobileNav() || !menuIsOpen()) return;
+	if (!ev.target.closest("#cats-nav")) closeCatMenu({ restoreFocus: false });
+});
+
+mobileNavQuery.addEventListener("change", () => {
+	setCatMenuOpen(false, { restoreFocus: false });
 });
 
 $("search").addEventListener("input", ev => {
@@ -509,5 +627,7 @@ try {
 } catch {
 	/* ignore */
 }
+
+setCatMenuOpen(false, { restoreFocus: false });
 
 export { loadFromText, state };

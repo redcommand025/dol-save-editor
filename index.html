@@ -48,14 +48,26 @@
 			</section>
 
 			<div class="layout">
-				<nav class="cats panel" aria-label="Categories">
-					<label class="search" for="search">Search fields
-						<input id="search" type="search" placeholder="Name, help text, or variable" />
-					</label>
-					<ul id="cat-list"></ul>
+				<div id="cats-backdrop" class="cats-backdrop" hidden></div>
+				<nav class="cats panel" id="cats-nav" aria-label="Categories">
+					<div class="cats-bar">
+						<p class="cats-current">
+							<span class="cats-current-k">Now editing</span>
+							<strong id="cats-current-name">Character</strong>
+						</p>
+						<button type="button" id="cats-toggle" class="cats-toggle" aria-expanded="false" aria-controls="cats-menu">
+							Categories
+						</button>
+					</div>
+					<div id="cats-menu" class="cats-menu">
+						<label class="search" for="search">Search fields
+							<input id="search" type="search" placeholder="Name, help text, or variable" />
+						</label>
+						<ul id="cat-list"></ul>
+					</div>
 				</nav>
 				<main class="panel" id="main-panel">
-					<h2 id="cat-title">Character</h2>
+					<h2 id="cat-title" tabindex="-1">Character</h2>
 					<div id="fields"></div>
 					<div id="advanced" class="hidden">
 						<p class="help">The tree below is every variable on the latest history moment. Change these only if you know what the key does. Some values can break a save.</p>
