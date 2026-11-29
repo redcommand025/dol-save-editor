@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>DoL Save Editor</title>
+	<meta name="description" content="A private, in-browser Degrees of Lewdity save editor. Nothing is uploaded." />
+	<link rel="stylesheet" href="css/editor.css" />
+</head>
+<body>
+	<div class="wrap">
+		<header class="app">
+			<div>
+				<h1>DoL Save Editor</h1>
+				<p class="lede">A local tool for Degrees of Lewdity and DoL Plus saves. Everything stays in this browser — nothing is sent to a server.</p>
+			</div>
+		</header>
+
+		<div class="banner" role="note">
+			<strong>Back up first.</strong> Always keep a copy of your original save. This editor can change a lot of values at once, and a bad edit can make a save load strangely. When you open a save, use “Download original backup” before you export a new one.
+		</div>
+
+		<section class="panel" aria-labelledby="load-title">
+			<h2 id="load-title">Load a save</h2>
+			<p class="muted">Use a <code>.save</code> file from “Save to file”, or paste the string from “Get Save Data” / “Copy Text Area”.</p>
+			<div class="row">
+				<label class="grow">Save file
+					<input id="file" type="file" accept=".save,.txt,text/plain" />
+				</label>
+			</div>
+			<label for="paste">Or paste a save string</label>
+			<textarea id="paste" class="paste" spellcheck="false" placeholder="Paste the save string here"></textarea>
+			<div class="actions">
+				<button type="button" class="primary" id="btn-load">Load save</button>
+				<button type="button" id="btn-clear">Clear</button>
+			</div>
+			<p id="load-status" class="status" aria-live="polite"></p>
+		</section>
+
+		<div id="workspace" class="hidden">
+			<section class="panel" aria-labelledby="sum-title">
+				<h2 id="sum-title">This save</h2>
+				<dl class="summary" id="summary"></dl>
+				<div class="actions">
+					<button type="button" id="btn-backup">Download original backup</button>
+					<button type="button" id="btn-revert">Revert all edits</button>
+				</div>
+			</section>
+
+			<div class="layout">
+				<nav class="cats panel" aria-label="Categories">
+					<label class="search" for="search">Search fields
+						<input id="search" type="search" placeholder="Name, help text, or variable" />
+					</label>
+					<ul id="cat-list"></ul>
+				</nav>
+				<main class="panel" id="main-panel">
+					<h2 id="cat-title">Character</h2>
+					<div id="fields"></div>
+					<div id="advanced" class="hidden">
+						<p class="help">The tree below is every variable on the latest history moment. Change these only if you know what the key does. Some values can break a save.</p>
+						<div id="tree" class="tree"></div>
+					</div>
+				</main>
+			</div>
+
+			<section class="panel" aria-labelledby="export-title">
+				<h2 id="export-title">Review and export</h2>
+				<p class="help">Check the list of changes, then download a new <code>.save</code> file or copy the string back into the game’s “Load Save Data” box.</p>
+				<div id="diff" class="diff"></div>
+				<div class="actions">
+					<button type="button" class="primary" id="btn-download">Download edited save</button>
+					<button type="button" id="btn-copy">Copy save string</button>
+				</div>
+				<p id="export-status" class="status" aria-live="polite"></p>
+			</section>
+		</div>
+
+		<footer>
+			<p>Fan-made helper for <cite>Degrees of Lewdity</cite> by Vrelnir. Not affiliated with or endorsed by the author. The game’s assets are not included. This tool is free to use; see the README and license in the project folder.</p>
+			<p>SugarCube save format © Thomas M. Edwards (BSD-2-Clause). LZ-string © Pieroxy (WTFPL).</p>
+		</footer>
+	</div>
+	<script type="module" src="js/app.js"></script>
+</body>
+</html>
